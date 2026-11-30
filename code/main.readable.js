@@ -46368,6 +46368,39 @@ var D6 = new Set([
       /[\u007f-\uffff]/g,
       (e) => `\\u${e.charCodeAt(0).toString(16).padStart(4, "0")}`
     ),
+  getDropboxRelativeKey = (metadata, root) => {
+    // path_display is a display hint, not the authoritative path. Dropbox can
+    // return stale parent casing there. path_lower identifies the actual path;
+    // name preserves the filename's case (critical for encrypted filenames).
+    const path = typeof metadata.path_lower === "string"
+      ? metadata.path_lower : metadata.path_display;
+    if (typeof path !== "string" || !path.startsWith("/") || path.includes("\\")) {
+      throw new Error("Dropbox returned metadata without a usable path; sync stopped.");
+    }
+    const comparable = value => value.normalize("NFC").toLowerCase();
+    const parts = path.slice(1).split("/");
+    const base = root.slice(1).split("/");
+    if (parts.length < base.length || base.some((part, index) =>
+      comparable(part) !== comparable(parts[index]))) {
+      throw new Error("Dropbox returned a path outside the configured sync folder; sync stopped.");
+    }
+    const relative = parts.slice(base.length);
+    if (relative.length === 0) {
+      if (metadata[".tag"] !== "folder") {
+        throw new Error("The Dropbox sync folder resolved to a file; sync stopped.");
+      }
+      return "";
+    }
+    const displayName = typeof metadata.path_display === "string"
+      ? metadata.path_display.split("/").pop() : undefined;
+    const name = typeof metadata.name === "string" ? metadata.name : displayName;
+    if (typeof name !== "string" || name.includes("/") ||
+      comparable(name) !== comparable(relative[relative.length - 1])) {
+      throw new Error("Dropbox returned inconsistent filename metadata; sync stopped.");
+    }
+    relative[relative.length - 1] = name;
+    return Yw(relative.join("/"));
+  },
   Wi = class {
     constructor(e, n, r) {
       E(this, "config", e);
@@ -46481,15 +46514,7 @@ var D6 = new Set([
     }
     item(e) {
       var o;
-      let n = e.path_display;
-      if (
-        typeof n != "string" ||
-        !n.toLowerCase().startsWith(`${this.root.toLowerCase()}/`)
-      )
-        throw new Error(
-          "Dropbox returned a path outside the configured sync folder."
-        );
-      let r = Yw(n.slice(this.root.length + 1));
+      let r = getDropboxRelativeKey(e, this.root);
       if (e[".tag"] === "folder") r += "/";
       else if (e[".tag"] !== "file")
         throw new Error("Unexpected Dropbox metadata.");
@@ -46532,8 +46557,14 @@ var D6 = new Set([
       for (;;) {
         if (!Array.isArray(r.entries))
           throw new Error("Dropbox returned an invalid folder listing.");
-        for (let a of r.entries)
-          a[".tag"] !== "deleted" && i.push(this.item(a));
+        for (let a of r.entries) {
+          if (a[".tag"] !== "deleted") {
+            const item = this.item(a);
+            // The base folder itself is valid metadata, but is not an item
+            // inside the vault and must never enter upload/delete planning.
+            if (item.key !== "/") i.push(item);
+          }
+        }
         if (r.has_more === !1) break;
         if (r.has_more !== !0 || typeof r.cursor != "string" || o.has(r.cursor))
           throw new Error("Dropbox returned an invalid pagination cursor.");
@@ -46548,13 +46579,13 @@ var D6 = new Set([
         let u = a.key.replace(/\/$/, ""),
           l = u.lastIndexOf("/"),
           p = l < 0 ? "" : u.slice(0, l + 1),
-          d = s.get(p.toLowerCase());
+          d = s.get(p.normalize("NFC").toLowerCase());
         if (d === void 0)
           throw new Error(
             "Dropbox returned incomplete folder metadata; sync stopped."
           );
         (a.key = d + u.slice(l + 1) + (a.key.endsWith("/") ? "/" : "")),
-          a.key.endsWith("/") && s.set(a.key.toLowerCase(), a.key);
+          a.key.endsWith("/") && s.set(a.key.normalize("NFC").toLowerCase(), a.key);
       }
       return { Contents: i };
     }
