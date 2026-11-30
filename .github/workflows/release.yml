@@ -11,22 +11,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Verify recovered executable
+      - name: Rebuild and verify maintained JavaScript
         run: |
           npm ci --ignore-scripts
-          npm run verify
-          npm test
           npm run build
-          mkdir -p dist/third-party-sync-hardened
-          cp main.js manifest.json styles.css dist/third-party-sync-hardened/
-          cp docs/INSTALL_KO.md LICENSE SHA256SUMS.txt dist/
-          cd dist
-          zip -q -r third-party-sync-hardened-26.3.2.zip third-party-sync-hardened INSTALL_KO.md LICENSE SHA256SUMS.txt
+          npm test
+          python3 scripts/package-release.py
       - name: Attach verified install files
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: '26.3.2'
-          name: '26.3.2 — Dropbox and security fixes'
+          tag_name: '26.3.3'
+          name: '26.3.3 — Fix Dropbox path validation'
           overwrite_files: false
           fail_on_unmatched_files: true
           files: |
@@ -34,4 +29,4 @@ jobs:
             dist/manifest.json
             dist/styles.css
             dist/SHA256SUMS.txt
-            dist/third-party-sync-hardened-26.3.2.zip
+            dist/third-party-sync-hardened-26.3.3.zip
