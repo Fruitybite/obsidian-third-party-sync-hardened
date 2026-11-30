@@ -1,36 +1,37 @@
-name: Release
-
+name: Verified distribution release
 on:
-  push:
-    tags:
-      - '*'
-
+  workflow_dispatch:
 permissions:
   contents: write
-  id-token: write
-  attestations: write
-
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Create Release
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify recovered executable
+        run: |
+          npm ci --ignore-scripts
+          npm run verify
+          npm test
+          npm run build
+          mkdir -p dist/third-party-sync-hardened
+          cp main.js manifest.json styles.css dist/third-party-sync-hardened/
+          cp docs/INSTALL_KO.md LICENSE SHA256SUMS.txt dist/
+          cd dist
+          zip -q -r third-party-sync-hardened-26.3.2.zip third-party-sync-hardened INSTALL_KO.md LICENSE SHA256SUMS.txt
+      - name: Attach verified install files
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: '26.3.2'
+          name: '26.3.2 — Dropbox and security fixes'
+          overwrite_files: false
+          fail_on_unmatched_files: true
           files: |
-            main.js
-            manifest.json
-            styles.css
-          generate_release_notes: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Attest Release Assets
-        uses: actions/attest-build-provenance@v2
-        with:
-          subject-path: |
-            main.js
-            manifest.json
-            styles.css
+            dist/main.js
+            dist/manifest.json
+            dist/styles.css
+            dist/SHA256SUMS.txt
+            dist/third-party-sync-hardened-26.3.2.zip
