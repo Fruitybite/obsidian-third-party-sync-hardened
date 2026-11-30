@@ -1,10 +1,10 @@
 {
-  "id": "third-party-sync",
-  "name": "Third-party Sync",
-  "version": "26.3.0",
+  "id": "third-party-sync-hardened",
+  "name": "Third-party Sync (Hardened)",
+  "version": "26.3.2",
   "minAppVersion": "1.11.4",
-  "description": "A sync plugin forked from Remotely Save, with security-first improvements. NOT backwards compatible with Remotely Save.",
-  "author": "nightfall",
-  "authorUrl": "https://github.com/nightfall-yl",
+  "description": "Security fixes and Dropbox, S3, WebDAV, personal OneDrive sync. Not compatible with Remotely Save encryption.",
+  "author": "nightfall (upstream), Fruitybite (security fixes)",
+  "authorUrl": "https://github.com/Fruitybite/obsidian-third-party-sync-hardened",
   "isDesktopOnly": false
 }

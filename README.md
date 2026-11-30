@@ -1,117 +1,45 @@
-# Obsidian Third-party Sync
+# Third-party Sync (Hardened) 26.3.2
 
-An Obsidian sync plugin, forked from [Remotely Save](https://github.com/remotely-save/remotely-save) with **security-first improvements**. Rebuilt the encryption layer (AES-256-GCM) and simplified the codebase. **NOT backwards compatible with Remotely Save** — please back up your vault before switching.
+Personal security fork of [nightfall-yl/obsidian-third-party-sync](https://github.com/nightfall-yl/obsidian-third-party-sync), with **Dropbox, S3, WebDAV and personal OneDrive** support for Obsidian desktop, Android and iOS (Obsidian 1.11.4+).
 
-[![Version](https://img.shields.io/github/v/release/nightfall-yl/obsidian-third-party-sync)](https://github.com/nightfall-yl/obsidian-third-party-sync) | [![Obsidian](https://img.shields.io/badge/Obsidian-1.11.0%2B-purple)](https://obsidian.md) | [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
+**[Download 26.3.2](https://github.com/Fruitybite/obsidian-third-party-sync-hardened/releases/tag/26.3.2)** · **[한국어 설치 및 Dropbox 연결 안내](docs/INSTALL_KO.md)** · **[Recovery and verification notes](docs/RECOVERY.md)**
 
-English | [简体中文](README_zh-CN.md) | [繁體中文](README_zh-TW.md)
+## Install
 
-## Disclaimer
+In BRAT, add `Fruitybite/obsidian-third-party-sync-hardened` and select **26.3.2**. Both desktop and mobile use the same release assets. For manual installation, copy `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/third-party-sync-hardened/`. Preserve your existing `data.json` when updating this fork.
 
-- **This is NOT the [official sync service](https://obsidian.md/sync) provided by Obsidian.**
-- **⚠️ ALWAYS backup your vault before using this plugin.**
+Back up your vault and disable other sync plugins before migrating. Select **Dropbox**, set a **new** remote subfolder such as `Notes-Hardened`, then use **Connect Dropbox → Open browser**. Approve Dropbox and paste the displayed one-use code into Obsidian. Authorize each device separately and use the same remote folder/encryption password on all devices.
 
-## Why Fork from Remotely Save?
+Remotely Save ciphertext is **not compatible** with this plugin. Upload decrypted local notes into the new subfolder first. The default public Dropbox app key comes from Remotely Save 0.5.25; its name may appear on consent, and its existing application folder is used. Tokens are kept separately in this fork's SecretStorage keys.
 
-### Security Upgrades (Core Improvements)
+## What changed
 
-- **Cipher algorithm**
-  - Remotely Save: AES-CBC or AES-CTR (RClone)
-  - This Plugin: **AES-256-GCM**
-- **Integrity check**
-  - Remotely Save: None (CBC mode, which is vulnerable to padding oracle attacks)
-  - This Plugin: **Built-in GCM AuthTag verification**
-- **Initialization Vector (IV)**
-  - Remotely Save: Derived from password (same IV for all files under same password)
-  - This Plugin: **Randomly generated per file**
-- **Salt length**
-  - Remotely Save: 8 bytes (2^64 possibilities)
-  - This Plugin: **16 bytes** (2^128 possibilities)
-- **Encryption dependencies**
-  - Remotely Save: `crypto-browserify` + `@fyears/rclone-crypt` + Web Worker
-  - This Plugin: **Pure browser-native `window.crypto.subtle` API**
+- Dropbox PKCE authorization and offline refresh, paginated listing, upload/download, empty folders, soft deletion and chunked uploads.
+- External settings links cannot apply settings. Reviewed manual imports discard OAuth/internal state and disable automatic sync.
+- Dry runs stop after planning. Remote listing/checks do not create cloud folders in read-only mode.
+- Exclude this fork, upstream Third-party Sync and Remotely Save plugin directories from sync to protect their credentials and executable code.
+- Restrict credential-bearing Microsoft/Dropbox calls to their fixed HTTPS endpoints; isolate OAuth token storage.
+- Correct modification-ratio protection and update vulnerable bundled dependencies before the original 26.3.2 build.
 
-### Architecture Simplification
+## Source and build status — read before developing
 
-Compared to the original, this fork makes the following simplifications:
+**This is a recovered distribution snapshot, not a recovered TypeScript development tree.** The temporary workspace holding the original security/Dropbox TypeScript edits and their tests was lost before publication. The saved installation ZIP survived and was restored byte-for-byte. No claim is made that those original TypeScript files were recovered.
 
-- **Storage services**: Reduced from 13 to 3 mainstream services (S3 / WebDAV / OneDrive). Removed Dropbox, Google Drive, Box, Azure Blob, pCloud, Yandex Disk, Koofr, Webdis, etc.
-- **Encryption schemes**: Merged from 2 (OpenSSL + RClone) into 1 (**AES-256-GCM**)
+- `main.js` is the exact verified 26.3.2 executable bundle, including the security fixes and Dropbox code.
+- `code/main.readable.js` is a mechanical Prettier 2.8.8 formatting of that bundle for inspection. It includes bundled dependencies and retains the generated identifier names; it is not the lost handwritten TypeScript.
+- The inherited `src/`, original esbuild configuration and other upstream development files are **unmodified reference material only**. They do not contain this release's changes and must not be used to rebuild it.
+- `npm run build` verifies and packages the checked-in executable. It deliberately does not compile the inherited upstream source.
+- `npm test` rechecks the recovered executable and formatted copy against mocked Obsidian/Dropbox facilities. It does not contact a real Dropbox account. Earlier pre-loss source/bundle checks passed 43 tests; that original harness is not included because it did not survive.
 
-## Features
+See [RECOVERY.md](docs/RECOVERY.md) for hashes and the remaining limitations. This fork is not an upstream release, an official Obsidian sync service or a complete security certification. Live Windows/Android/iOS and Dropbox-account testing remains necessary.
 
-- **Supported services**: Amazon S3 (and compatible: Tencent COS, Alibaba OSS, Backblaze B2, MinIO, etc.), WebDAV (Jianguoyun/Nutstore, Nextcloud, OwnCloud, Seafile, rclone, etc.), OneDrive personal. See [service compatibility docs](./docs/services_connectable_or_not.md).
-- **End-to-end encryption** ([details](./docs/encryption.md)): files are encrypted locally before upload using **AES-256-GCM via browser-native Web Crypto API**, output format compatible with RClone Crypt's base64url filename encoding.
-- **Auto sync**: scheduled interval, startup, on-save, and remote-change detection.
-- **Sync Direction**: bidirectional / incremental push (backup mode) / incremental pull / with-delete variants.
-- **Modification Ratio Protection**: aborts sync if the ratio of modified/deleted files exceeds threshold, preventing accidental data loss.
-- **Conflict handling**: configurable to keep newer or larger version on conflicts.
-- **Large file skip**: skip files exceeding a configured size threshold.
-- **Sync bookmarks and config dir** (optional).
-- **Status bar**: displays sync progress and last sync time.
-- **Mobile support**: full functionality on Obsidian mobile (Android / iOS), including end-to-end encryption.
-- **URI import/export** for settings (excluding OneDrive OAuth info).
-- **Empty folder cleanup**: automatically removes synced folders that become empty.
-- **[Minimal intrusive design](./docs/minimal_intrusive_design.md).**
-- **Fully open source** ([Apache-2.0](./LICENSE)).
-- **[Sync algorithm](./docs/sync_algorithm.md).**
-- **🌐 Multilingual** — The UI automatically follows your Obsidian display language (English, 简体中文, 繁體中文). No manual setting required; falls back to English when a translation is missing.
+## Verify and package
 
-## Limitations & Notes
+```sh
+npm ci --ignore-scripts
+npm run verify
+npm test
+npm run build
+```
 
-- **No metadata sync — deletion detection relies on timestamp comparison.** Recommended to use with Incremental Push/Pull modes.
-- **Simple conflict resolution**: files are compared by modification time; the newer version wins.
-- **Cloud services cost money.** All operations (upload, download, file listing, API calls) may incur charges.
-- **Some limitations come from browser environment**, see [technical docs](./docs/browser_env.md).
-- **Protect your `data.json` file** — it contains sensitive info (S3 keys, WebDAV passwords, etc.). Do not share with others; recommended to add to `.gitignore`.
-
-## Installation
-
-**Option 1**: Search `Obsidian Third-party Sync` in Obsidian's community plugin marketplace.
-
-**Option 2**: Use [Obsidian42 - BRAT](https://github.com/TfTHacker/obsidian42-brat), add repo `nightfall-yl/obsidian-third-party-sync`.
-
-**Option 3**: Manually download `main.js`, `manifest.json`, `styles.css` from the latest release and place them in your vault's `.obsidian/plugins/third-party-sync/` directory.
-
-## Usage
-
-### S3
-
-- Prepare S3 info: Endpoint, Region, Access Key ID, Secret Access Key, Bucket name.
-- Fill in settings and set encryption password (if needed).
-- Click ribbon icon to manually sync, or enable auto sync in settings.
-
-### WebDAV
-
-- Works with Jianguoyun/Nutstore, Nextcloud, OwnCloud, Seafile, rclone, etc.
-- Some services require plugins like `WebAppPassword`. See [WebDAV config docs](./docs/apache_cors_configure.md).
-
-### OneDrive (Personal)
-
-- Personal accounts only — OneDrive for Business is not supported.
-- Plugin reads/writes under `/Apps/third-party-sync/` after authorization.
-- E2E encryption supported (vault name itself is not encrypted).
-
-### Auto Sync
-
-- Errors silently fail in auto sync mode.
-- Cannot run while Obsidian is closed (browser plugin technical limitation).
-
-### Hidden Files
-
-- Files/folders starting with `.` or `_` are excluded from sync by default.
-- Enable sync for `_` folders and `.obsidian` config directory in settings.
-
-## Buy Me a Coffee
-
-If you find this plugin helpful, consider buying me a coffee ☕️
-
-<img src="./docs/reward.jpg" width="360" alt="Buy me a coffee" />
-
-## Credits
-
-- Thanks to @fyears for the original [Remotely Save](https://github.com/remotely-save/remotely-save) project.
-
-## Feedback
-
-Open an issue on [GitHub Issues](https://github.com/nightfall-yl/obsidian-third-party-sync/issues). Pull requests are welcome!
+The release workflow validates the preserved runtime, tests it, and packages the same files for BRAT and manual installation. It never regenerates the executable from the unpatched upstream TypeScript.

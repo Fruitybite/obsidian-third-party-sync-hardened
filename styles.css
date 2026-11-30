@@ -1,4 +1,8 @@
 /* SettingGroup heading description spacing */
+.dropbox-hide {
+  display: none;
+}
+
 .setting-group > .setting-item-heading .setting-item-description {
   margin-top: 4px;
 }
