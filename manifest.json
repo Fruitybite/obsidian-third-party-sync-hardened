@@ -1,7 +1,7 @@
 {
   "id": "third-party-sync-hardened",
   "name": "Third-party Sync (Hardened)",
-  "version": "26.3.2",
+  "version": "26.3.3",
   "minAppVersion": "1.11.4",
   "description": "Security fixes and Dropbox, S3, WebDAV, personal OneDrive sync. Not compatible with Remotely Save encryption.",
   "author": "nightfall (upstream), Fruitybite (security fixes)",

@@ -1,12 +1,16 @@
 {
   "name": "third-party-sync-hardened",
-  "version": "26.3.2",
+  "version": "26.3.3",
   "private": true,
-  "description": "Verified recovery snapshot of the Obsidian hardened Dropbox sync release",
+  "description": "Hardened Obsidian sync with Dropbox metadata path validation fixes",
   "license": "Apache-2.0",
   "scripts": {
     "verify": "node scripts/verify-release.cjs",
     "test": "node --test tests/release.test.cjs",
-    "build": "node scripts/package-release.cjs"
+    "compile": "node scripts/build.cjs",
+    "build": "node scripts/build.cjs && node scripts/package-release.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.0"
   }
 }
