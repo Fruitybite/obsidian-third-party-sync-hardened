@@ -1,6 +1,6 @@
 # Third-party Sync (Hardened) 설치 안내
 
-버전: 26.3.2 · 플러그인 ID: `third-party-sync-hardened`
+버전: 26.3.3 · 플러그인 ID: `third-party-sync-hardened`
 
 이 수정본은 nightfall-yl의 Third-party Sync 26.3.0을 바탕으로 한 개인용 보안 수정 포크다. 원 제작자가 배포한 공식 업데이트나 Obsidian 공식 Sync가 아니다. 데스크톱과 Android/iOS에서 같은 배포 파일을 사용한다. Obsidian 1.11.4 이상이 필요하다.
 
@@ -15,7 +15,7 @@ Remotely Save의 암호화 파일과 이 플러그인의 AES-GCM 파일은 호�
 
 ## 권장: PC와 모바일 모두 BRAT로 설치
 
-공개된 개인 포크의 26.3.2 릴리스를 PC와 모바일에서 설치하는 방법이다. 저장소 README의 소스 복구 한계도 확인한다.
+공개된 개인 포크의 26.3.3 릴리스를 PC와 모바일에서 설치하는 방법이다. 저장소 README의 소스 복구 한계도 확인한다.
 
 1. 각 기기의 Obsidian에서 **설정 → 커뮤니티 플러그인 → 탐색**으로 들어간다.
 2. **BRAT**를 찾아 설치하고 활성화한다.
@@ -26,7 +26,7 @@ Remotely Save의 암호화 파일과 이 플러그인의 AES-GCM 파일은 호�
    Fruitybite/obsidian-third-party-sync-hardened
    ```
 
-5. 특정 버전 선택 기능이 보이면 **26.3.2**를 지정한다. 처음에는 자동 업데이트보다 검증한 버전에 고정하는 편이 낫다.
+5. 특정 버전 선택 기능이 보이면 **26.3.3**를 지정한다. 처음에는 자동 업데이트보다 검증한 버전에 고정하는 편이 낫다.
 6. **Third-party Sync (Hardened)**를 설치·활성화한다. 원본 이름인 **Third-party Sync**나 **Remotely Save**가 켜져 있지 않은지 확인한다.
 
 PC와 모바일에서 이 작업을 각각 수행한다. 공개 저장소 설치에는 보통 GitHub 로그인이나 토큰이 필요하지 않다. GitHub 요청 한도 오류가 나면 잠시 후 다시 시도한다. 설치를 위해 계정 쓰기 권한을 부여할 필요는 없다.
@@ -38,7 +38,7 @@ Android와 iOS에서도 BRAT를 사용할 수 있으므로 숨겨진 `.obsidian`
 BRAT 대신 릴리스 ZIP 또는 이 안내와 함께 받은 설치 ZIP을 사용할 수 있다.
 
 1. Obsidian을 완전히 종료한다.
-2. `third-party-sync-hardened-26.3.2.zip`을 압축 해제한다.
+2. `third-party-sync-hardened-26.3.3.zip`을 압축 해제한다.
 3. 압축 내부의 `third-party-sync-hardened` 폴더를 보관함의 `.obsidian/plugins/` 아래에 복사한다.
 4. 파일 세 개가 다음 위치에 바로 있어야 한다. 폴더가 한 겹 더 중첩되지 않게 한다.
 
@@ -52,9 +52,15 @@ BRAT 대신 릴리스 ZIP 또는 이 안내와 함께 받은 설치 ZIP을 사�
 
 기본 설정 폴더를 `.obsidian` 이외의 이름으로 바꿨다면 그 폴더의 `plugins/` 아래에 넣는다. Android에서도 접근 가능한 보관함 경로라면 수동 복사가 가능하지만, iOS는 저장 위치에 따라 접근이 제한될 수 있어 BRAT가 간편하다.
 
-## 이미 26.3.1을 설치했다면
+## 이미 26.3.1 또는 26.3.2를 설치했다면
 
 Obsidian을 종료하고 같은 `third-party-sync-hardened` 폴더 안의 `main.js`, `manifest.json`, `styles.css`만 새 파일로 덮어쓴다. **기존 `data.json`이나 플러그인 폴더 전체를 삭제하지 않는다.** 플러그인 ID가 같아 기존 설정을 유지한다. 다시 실행한 뒤 동기화 서비스 목록에서 Dropbox를 선택할 수 있다.
+
+## 26.3.2의 Dropbox 경로 오류에서 업데이트
+
+BRAT에서 26.3.2에 고정한 경우, 추적 중인 저장소의 수정 버튼을 눌러 버전을 26.3.3으로 바꾼 뒤 업데이트한다. Obsidian을 다시 실행하거나 수정본을 껐다 켠다. 기존 Dropbox 대상 폴더·인증·암호화 비밀번호와 data.json은 유지한다. 폴더를 삭제하거나 재인증할 필요는 없다. 먼저 모의 실행으로 계획을 확인한 다음 수동 동기화를 시도한다.
+
+이번 버전은 Dropbox의 표시용 경로만으로 폴더 범위를 판정하던 처리를 고쳤다. 실제 경로 필드와 원래 파일 이름으로 검증하고, 동기화 루트 폴더 자체는 목록에서 제외한다. 폴더 밖 경로·상위 경로 이동·불일치 메타데이터는 계속 차단한다.
 
 ## Dropbox 연결: PC·Android·iOS 공통
 
